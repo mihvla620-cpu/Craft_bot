@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BotCraft OS — Neural Bot Studio</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #07090e;
+    --card: rgba(15, 23, 42, 0.65);
+    --card-solid: #0d1322;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --cyan: #0ea5e9;
+    --cyan-glow: rgba(14, 165, 233, 0.35);
+    --gold: #f59e0b;
+    --gold-glow: rgba(245, 158, 11, 0.32);
+    --purple: #8b5cf6;
+    --green: #10b981;
+    --red: #f43f5e;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-bright: rgba(14, 165, 233, 0.38);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse at 12% 0%, rgba(14, 165, 233, 0.16), transparent 45%),
+      radial-gradient(ellipse at 92% 18%, rgba(245, 158, 11, 0.1), transparent 42%),
+      radial-gradient(ellipse at 50% 100%, rgba(139, 92, 246, 0.12), transparent 50%);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 14px 14px 92px;
+  }
+
+  /* HEADER */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 11px 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-img-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    padding: 2px;
+    background: linear-gradient(135deg, var(--cyan), var(--purple), var(--gold));
+    box-shadow: 0 0 18px var(--cyan-glow);
+    flex-shrink: 0;
+  }
+  .brand-img-wrap img {
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    object-fit: cover;
+    display: block;
+    background: var(--bg);
+  }
+  .brand-txt h1 {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .os-tag {
+    font-size: 9px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: rgba(14, 165, 233, 0.16);
+    border: 1px solid var(--border-bright);
+    color: var(--cyan);
+    text-transform: uppercase;
+  }
+  .brand-txt p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+  .lang-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: border-color 0.2s;
+  }
+  .lang-btn:active { transform: scale(0.96); }
+
+  /* HERO / DASHBOARD STATS */
+  .hero {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(13, 19, 34, 0.85) 55%, rgba(245, 158, 11, 0.1));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border-bright);
+    border-radius: 22px;
+    padding: 15px;
+    margin-bottom: 14px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  }
+  .hero-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 4px 10px;
+    border-radius: 99px;
+  }
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: pulseDot 1.8s infinite;
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(1.35); }
+  }
+  .stats-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .stat-cell {
+    background: rgba(7, 9, 14, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 6px;
+    text-align: center;
+  }
+  .stat-cell strong {
+    display: block;
+    font-size: 19px;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--cyan), #7dd3fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-cell.gold strong {
+    background: linear-gradient(90deg, var(--gold), #fde68a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-cell span {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  /* QUICK ACTIONS */
+  .quick-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .quick-actions .btn-gold,
+  .quick-actions .btn-glass {
+    padding: 10px 8px;
+    font-size: 12px;
+  }
+
+  /* BUTTONS */
+  .btn-neon {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 1px solid rgba(125, 211, 252, 0.3);
+    background: linear-gradient(135deg, #0284c7, var(--cyan));
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 8px 24px var(--cyan-glow);
+    margin-bottom: 12px;
+    transition: transform 0.15s;
+  }
+  .btn-neon:active { transform: scale(0.985); }
+  .btn-neon:disabled { opacity: 0.6; pointer-events: none; }
+  .btn-gold {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(245, 158, 11, 0.5);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.35));
+    color: #fde68a;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  .btn-gold:active { transform: scale(0.98); }
+  .btn-glass {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-glass:active { transform: scale(0.98); }
+  .btn-glass:disabled { opacity: 0.6; pointer-events: none; }
+  .btn-red {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(244, 63, 94, 0.12);
+    border: 1px solid rgba(244, 63, 94, 0.32);
+    color: #fda4af;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .btn-red:active { transform: scale(0.98); }
+  .btn-xs {
+    padding: 7px 11px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .btn-xs:active { background: rgba(14, 165, 233, 0.18); }
+
+  /* SEARCH */
+  .search-box { position: relative; margin-bottom: 14px; }
+  .search-box input {
+    width: 100%;
+    background: var(--card);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 14px 11px 38px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-box input:focus { border-color: var(--cyan); }
+  .search-box span {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .sec-lbl {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    margin: 14px 4px 10px;
+  }
+
+  /* GLASS CARDS */
+  .glass {
+    background: var(--card);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .bot-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .bot-item:active { transform: scale(0.99); }
+  .bot-item:hover { border-color: var(--border-bright); }
+  .bot-left { display: flex; align-items: center; gap: 12px; }
+  .bot-photo {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    object-fit: cover;
+    border: 1.5px solid rgba(14, 165, 233, 0.48);
+    background: #111827;
+    flex-shrink: 0;
+  }
+  .bot-meta h3 {
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .bot-meta p {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .badges {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 5px;
+  }
+  .bdg {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 7px;
+  }
+  .bdg-ver { background: rgba(14, 165, 233, 0.16); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.35); }
+  .bdg-pro { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+  .bdg-mod { background: rgba(139, 92, 246, 0.16); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.32); }
+  .bdg-on { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+  .bdg-off { background: rgba(244, 63, 94, 0.12); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.3); }
+
+  /* PREMIUM BANNER */
+  .prem-strip {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(139, 92, 246, 0.14));
+    border: 1px solid rgba(245, 158, 11, 0.42);
+    border-radius: 18px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .prem-strip-info h4 { font-size: 13px; font-weight: 800; color: #fde68a; }
+  .prem-strip-info p { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+  .prem-strip-btns { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+  .btn-prem-mini {
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(90deg, var(--gold), #eab308);
+    color: #07090e;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-prem-mini:active { transform: scale(0.96); }
+  .btn-promo-mini {
+    padding: 5px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    background: rgba(7, 9, 14, 0.7);
+    color: #fde68a;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-promo-mini:active { transform: scale(0.96); }
+
+  /* TABS */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: rgba(7, 9, 14, 0.75);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 4px;
+    margin-bottom: 12px;
+    gap: 4px;
+  }
+  .tab-btn {
+    padding: 9px 4px;
+    border-radius: 11px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #0284c7, var(--cyan));
+    color: #fff;
+    box-shadow: 0 4px 12px var(--cyan-glow);
+  }
+
+  /* ROWS & SWITCHES */
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+  }
+  .row:first-child { padding-top: 0; }
+  .row:last-child { border-bottom: none; padding-bottom: 0; }
+  .row h4 { font-size: 13px; font-weight: 700; }
+  .row p { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+
+  .sw {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+  .sw input { opacity: 0; width: 0; height: 0; }
+  .sl {
+    position: absolute;
+    inset: 0;
+    background: #1e293b;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    transition: .25s;
+    cursor: pointer;
+  }
+  .sl:before {
+    position: absolute;
+    content: "";
+    height: 19px;
+    width: 19px;
+    left: 3px;
+    bottom: 2.5px;
+    background: #fff;
+    border-radius: 50%;
+    transition: .25s;
+  }
+  input:checked + .sl { background: linear-gradient(90deg, #0284c7, var(--cyan)); border-color: transparent; }
+  input:checked + .sl:before { transform: translateX(20px); }
+
+  /* AVATAR PRESETS */
+  .avatar-grid {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .av-thumb {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    object-fit: cover;
+    border: 2px solid transparent;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: all 0.15s;
+  }
+  .av-thumb.sel-av {
+    border-color: var(--cyan);
+    opacity: 1;
+    box-shadow: 0 0 10px var(--cyan-glow);
+  }
+
+  /* AD CARD CONSTRUCTOR & TELEGRAM PREVIEW */
+  .ad-box {
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    background: linear-gradient(180deg, rgba(245, 158, 11, 0.06), rgba(15, 23, 42, 0.5));
+  }
+  .ad-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .ad-header h4 { font-size: 13px; font-weight: 800; color: #fde68a; }
+  .ad-lock { opacity: 0.55; pointer-events: none; filter: grayscale(0.4); }
+  .tg-preview-wrap {
+    margin-top: 10px;
+    background: #0b111c;
+    border-radius: 14px;
+    padding: 10px;
+    border: 1px solid var(--border);
+  }
+  .tg-preview-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .tg-card {
+    background: #17212b;
+    border-left: 3.5px solid var(--cyan);
+    border-radius: 4px 10px 10px 4px;
+    overflow: hidden;
+    padding: 8px 10px;
+  }
+  .tg-card-img {
+    width: 100%;
+    max-height: 140px;
+    object-fit: cover;
+    border-radius: 7px;
+    margin-bottom: 8px;
+    display: block;
+    background: #0f172a;
+  }
+  .tg-card-title { font-size: 13px; font-weight: 700; color: #60a5fa; margin-bottom: 3px; }
+  .tg-card-text { font-size: 12px; color: #e2e8f0; line-height: 1.4; margin-bottom: 8px; word-break: break-word; }
+  .tg-card-btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    background: rgba(14, 165, 233, 0.18);
+    border: 1px solid rgba(14, 165, 233, 0.35);
+    color: #7dd3fc;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 10px;
+    border-radius: 7px;
+    text-decoration: none;
+  }
+
+  /* VAULT & FORMS */
+  .vault {
+    background: rgba(7, 9, 14, 0.78);
+    border: 1px dashed rgba(14, 165, 233, 0.45);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 13px;
+    color: #7dd3fc;
+    word-break: break-all;
+    margin: 8px 0;
+  }
+  .lbl { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+  .inp, .sel, .txt {
+    width: 100%;
+    background: rgba(7, 9, 14, 0.72);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13px;
+    margin-bottom: 11px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .inp:focus, .sel:focus, .txt:focus { border-color: var(--cyan); }
+
+  .view, .pane { display: none; }
+  .view.active, .pane.active { display: block; animation: fade .2s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* LEGAL */
+  .legal {
+    margin-top: 24px;
+    padding: 14px 8px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+  .legal a { color: var(--cyan); font-size: 11px; font-weight: 600; text-decoration: none; margin: 0 5px; cursor: pointer; }
+  .legal p { font-size: 10px; color: var(--muted); margin-top: 6px; }
+
+  /* MODALS & TOAST */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 6, 10, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 200;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-card {
+    background: var(--card-solid);
+    border-top: 1px solid var(--border-bright);
+    width: 100%;
+    max-width: 500px;
+    border-radius: 24px 24px 0 0;
+    padding: 18px 16px 26px;
+    max-height: 86vh;
+    overflow-y: auto;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.65);
+    animation: slideUp .22s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .toast {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0d1322;
+    border: 1px solid var(--cyan);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 13px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 400;
+    display: none;
+    white-space: nowrap;
+    max-width: 92vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    animation: toastIn .2s ease;
+  }
+  @keyframes toastIn {
+    from { transform: translate(-50%, -10px); opacity: 0; }
+    to { transform: translate(-50%, 0); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-img-wrap">
+      <img id="studio-logo-img" alt="BotCraft">
+    </div>
+    <div class="brand-txt">
+      <h1>BotCraft <span class="os-tag">OS</span></h1>
+      <p id="ui-sub">Умная студия Telegram-ботов</p>
+    </div>
+  </div>
+  <button class="lang-btn" onclick="toggleLang()">🌐 <span id="ui-lang">RU</span></button>
+</div>
+
+<!-- VIEW 1: DASHBOARD -->
+<div id="view-home" class="view active">
+  <div class="hero">
+    <div class="hero-row">
+      <div class="live-pill"><span class="pulse-dot"></span> <span id="ui-live">Live Telegram API Sync</span></div>
+      <span style="font-size:11px; color:var(--cyan); font-weight:700;">@CraftTGrus_bot</span>
+    </div>
+    <div class="stats-3">
+      <div class="stat-cell"><strong id="st-bots">0</strong><span id="ui-sbots">Ботов</span></div>
+      <div class="stat-cell"><strong id="st-users">0</strong><span id="ui-susers">Аудитория</span></div>
+      <div class="stat-cell gold"><strong id="st-ver">0</strong><span id="ui-sver">Verified 🛡</span></div>
+    </div>
+  </div>
+
+  <div class="quick-actions">
+    <button class="btn-gold" onclick="openPromoModalGlobal()">🎁 <span id="ui-promo-btn">Промокод</span></button>
+    <button class="btn-glass" id="btn-refresh" onclick="refreshApi()">🔄 <span id="ui-refresh-btn">Обновить API</span></button>
+  </div>
+
+  <button class="btn-neon" onclick="openAddModal()">
+    <span>⚡</span> <span id="ui-addbtn">Создать или привязать бота</span>
+  </button>
+
+  <div class="search-box">
+    <span>🔍</span>
+    <input type="text" id="q-search" oninput="renderList()" placeholder="Поиск по имени или @username...">
+  </div>
+
+  <div class="sec-lbl"><span id="ui-your">Ваши проекты</span><span id="cnt-bots">0</span></div>
+  <div id="bots-list"></div>
+
+  <div class="legal">
+    <div>
+      <a onclick="openLegal('terms')" id="l-terms">Пользовательское соглашение</a> •
+      <a onclick="openLegal('privacy')" id="l-priv">Политика конфиденциальности</a> •
+      <a onclick="openLegal('rules')" id="l-rules">Правила использования платформы</a>
+    </div>
+    <p>© 2026 BotCraft OS (@CraftTGrus_bot). Official Mini App.</p>
+  </div>
+</div>
+
+<!-- VIEW 2: BOT WORKSPACE -->
+<div id="view-bot" class="view">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+    <button class="btn-xs" onclick="goHome()">← <span id="ui-back">Назад</span></button>
+    <span style="font-size:11px; color:var(--muted);" id="ws-id">ID</span>
+  </div>
+
+  <div class="glass" style="border-color:var(--border-bright);">
+    <div class="bot-left">
+      <img class="bot-photo" id="ws-photo" alt="Avatar">
+      <div class="bot-meta">
+        <h3 id="ws-name">Bot</h3>
+        <p id="ws-un">@bot</p>
+        <div class="badges" id="ws-badges"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" id="tb-gen" onclick="openTab('gen')">⚙️ Студия</button>
+    <button class="tab-btn" id="tb-priv" onclick="openTab('priv')">🛡 Доступ</button>
+    <button class="tab-btn" id="tb-sec" onclick="openTab('sec')">🔑 Токен и PIN</button>
+  </div>
+
+  <!-- PANE 1: STUDIO -->
+  <div id="pane-gen" class="pane active">
+    <div id="prem-banner-gen"></div>
+
+    <div class="glass">
+      <label class="lbl" id="ui-lmode">Специализация бота:</label>
+      <select class="sel" id="ws-mode" onchange="setField('mode', this.value)"></select>
+
+      <label class="lbl" id="ui-lwelc">Приветственное сообщение (/start):</label>
+      <textarea class="txt" rows="3" id="ws-welc" onchange="setField('welcome', this.value)"></textarea>
+
+      <label class="lbl" id="ui-lphoto">Аватарка бота (встроенные пресеты или свой URL):</label>
+      <div class="avatar-grid" id="av-presets"></div>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <button class="btn-xs" onclick="setCustomPhotoUrl()" id="ui-btn-url">🔗 Свой URL фото</button>
+      </div>
+
+      <div class="row">
+        <div>
+          <h4 id="ui-ai-t">🤖 ИИ-Автоответчик на вопросы (PRO)</h4>
+          <p id="ui-ai-d">Нейросеть отвечает пользователям на типовые вопросы</p>
+        </div>
+        <label class="sw"><input type="checkbox" id="ws-ai" onchange="setFlag('aiHelper', this.checked, true)"><span class="sl"></span></label>
+      </div>
+
+      <div class="row">
+        <div>
+          <h4 id="ui-as-t">🛡 Умный Антиспам и фильтр ссылок</h4>
+          <p id="ui-as-d">Автоматическая блокировка флуда и спамеров</p>
+        </div>
+        <label class="sw"><input type="checkbox" id="ws-antispam" onchange="setFlag('antiSpam', this.checked)"><span class="sl"></span></label>
+      </div>
+
+      <div class="row">
+        <div>
+          <h4 id="ui-ad-t">🚫 Отключить рекламу конструктора (PRO)</h4>
+          <p id="ui-ad-d">Убирает нижнюю ссылку платформы из сообщений</p>
+        </div>
+        <label class="sw"><input type="checkbox" id="ws-hideads" onchange="setFlag('hideAds', this.checked, true)"><span class="sl"></span></label>
+      </div>
+    </div>
+
+    <!-- AD CARD CONSTRUCTOR (PRO) -->
+    <div class="glass ad-box">
+      <div class="ad-header">
+        <h4 id="ui-adc-title">📢 Конструктор рекламной карточки канала (PRO)</h4>
+        <label class="sw"><input type="checkbox" id="ws-ad-enabled" onchange="setAdField('enabled', this.checked, true)"><span class="sl"></span></label>
+      </div>
+      <div id="ad-fields-wrap">
+        <label class="lbl" id="ui-adc-lt">Заголовок / название канала:</label>
+        <input type="text" class="inp" id="ad-title" oninput="liveUpdateAd('title', this.value)" placeholder="Например: Наш главный канал">
+
+        <label class="lbl" id="ui-adc-ld">Текст карточки:</label>
+        <textarea class="txt" rows="2" id="ad-text" oninput="liveUpdateAd('text', this.value)" placeholder="Подписывайтесь на свежие новости и обновления..."></textarea>
+
+        <label class="lbl" id="ui-adc-ll">Ссылка на канал:</label>
+        <input type="text" class="inp" id="ad-url" oninput="liveUpdateAd('url', this.value)" placeholder="https://t.me/your_channel">
+
+        <label class="lbl" id="ui-adc-li">URL картинки-превью (необязательно):</label>
+        <input type="text" class="inp" id="ad-image" oninput="liveUpdateAd('image', this.value)" placeholder="https://...">
+
+        <div class="tg-preview-wrap">
+          <div class="tg-preview-label" id="ui-adc-prev">Предпросмотр в Telegram</div>
+          <div class="tg-card">
+            <img id="prev-ad-img" class="tg-card-img" style="display:none;" alt="Banner">
+            <div class="tg-card-title" id="prev-ad-title">Заголовок канала</div>
+            <div class="tg-card-text" id="prev-ad-text">Текст рекламной карточки...</div>
+            <a href="#" class="tg-card-btn" id="prev-ad-btn" onclick="event.preventDefault()">Перейти на канал</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANE 2: ACCESS & PRIVACY -->
+  <div id="pane-priv" class="pane">
+    <div id="prem-banner-priv"></div>
+
+    <div class="glass">
+      <div class="row">
+        <div>
+          <h4 id="ui-p-pub">🌍 Публичный бот / Частный (только по ссылке)</h4>
+          <p id="ui-p-pubd">Выключите, чтобы скрыть бота из общего поиска</p>
+        </div>
+        <label class="sw"><input type="checkbox" id="ws-public" onchange="setFlag('isPublic', this.checked)"><span class="sl"></span></label>
+      </div>
+
+      <div class="row">
+        <div>
+          <h4 id="ui-p-grp">👥 Разрешить группы и каналы (Allow Groups)</h4>
+          <p id="ui-p-grpd">Позволяет добавлять бота в групповые чаты</p>
+        </div>
+        <label class="sw"><input type="checkbox" id="ws-groups" onchange="setFlag('allowGroups', this.checked)"><span class="sl"></span></label>
+      </div>
+
+      <div class="row">
+        <div>
+          <h4 id="ui-p-prv">🕵️ Режим конфиденциальности (Group Privacy)</h4>
+          <p id="ui-p-prvd">Бот читает в группах только команды через / и ответы</p>
+        </div>
+        <label class="sw"><input type="checkbox" id="ws-privacy" onchange="setFlag('groupPrivacy', this.checked)"><span class="sl"></span></label>
+      </div>
+
+      <div class="row">
+        <div>
+          <h4 id="ui-p-inl">⚡️ Inline-режим (@username в любом чате)</h4>
+          <p id="ui-p-inld">Быстрый вызов функций бота в любых переписках</p>
+        </div>
+        <label class="sw"><input type="checkbox" id="ws-inline" onchange="setFlag('inlineMode', this.checked)"><span class="sl"></span></label>
+      </div>
+
+      <div class="row">
+        <div>
+          <h4 id="ui-p-geo">🔒 Защита контента от пересылки (PRO)</h4>
+          <p id="ui-p-geod">Запрещает пересылку и сохранение сообщений бота</p>
+        </div>
+        <label class="sw"><input type="checkbox" id="ws-protect" onchange="setFlag('protectContent', this.checked, true)"><span class="sl"></span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANE 3: TOKEN & PIN -->
+  <div id="pane-sec" class="pane">
+    <div id="prem-banner-sec"></div>
+
+    <div class="glass">
+      <h4>🔑 API Token (@BotFather)</h4>
+      <p style="font-size:11px; color:var(--muted);" id="ui-v-tokd">Секретный ключ авторизации вашего бота</p>
+      <div class="vault" id="ws-tok">••••••••••••••••••••</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <button class="btn-xs" onclick="togTok()" id="ui-btok">👁 Показать</button>
+        <button class="btn-xs" onclick="copyVal('token')" id="ui-ctok">📋 Копировать</button>
+        <button class="btn-xs" onclick="editVal('token')" id="ui-etok">✏️ Изменить</button>
+      </div>
+
+      <div style="border-top:1px solid var(--border); padding-top:12px;">
+        <h4 id="ui-v-pint">🔐 PIN-пароль доступа</h4>
+        <p style="font-size:11px; color:var(--muted);" id="ui-v-pind">Защита от постороннего входа в настройки</p>
+        <div class="vault" id="ws-pin">••••••</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-xs" onclick="togPin()" id="ui-bpin">👁 Показать</button>
+          <button class="btn-xs" onclick="copyVal('password')" id="ui-cpin">📋 Копировать</button>
+          <button class="btn-xs" onclick="editVal('password')" id="ui-epin">✏️ Изменить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-neon" onclick="syncBot()">
+    <span>🚀</span> <span id="ui-sync">Применить и отправить в чат бота</span>
+  </button>
+
+  <button class="btn-red" onclick="delBot()">
+    <span>🗑</span> <span id="ui-del">Удалить бота</span>
+  </button>
+</div>
+
+<!-- MODAL: ADD BOT -->
+<div id="mod-add" class="modal-bg">
+  <div class="modal-card">
+    <h3 style="margin-bottom:12px;" id="ui-ma-t">⚡ Создать или привязать бота</h3>
+    <label class="lbl" id="ui-ma-ln">Название бота:</label>
+    <input type="text" class="inp" id="in-name" placeholder="Например: Анонимка CraftTG">
+    <label class="lbl" id="ui-ma-lu">Юзернейм (с префиксом crafttg для авто-верификации 🛡):</label>
+    <input type="text" class="inp" id="in-un" placeholder="crafttg_my_bot">
+    <label class="lbl" id="ui-ma-lt">API Токен из @BotFather (необязательно):</label>
+    <input type="text" class="inp" id="in-tok" placeholder="123456789:AAF...">
+    <label class="lbl" id="ui-ma-lp">PIN-код доступа (оставьте пустым для отключения):</label>
+    <input type="text" class="inp" id="in-pin" placeholder="2026">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <button class="btn-glass" onclick="closeMod('mod-add')" id="ui-ma-cancel">Отмена</button>
+      <button class="btn-neon" style="margin:0;" onclick="saveNewBot()" id="ui-ma-save">Создать</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PIN CHECK -->
+<div id="mod-pin" class="modal-bg">
+  <div class="modal-card">
+    <h3 style="margin-bottom:8px;" id="ui-pin-t">🔐 Введите PIN-код</h3>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:12px;" id="ui-pin-d">Для доступа к настройкам бота требуется PIN-код.</p>
+    <input type="password" class="inp" id="in-pin-check" placeholder="••••••" inputmode="numeric" onkeydown="if(event.key==='Enter')verifyPin()">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <button class="btn-glass" onclick="closeMod('mod-pin')" id="ui-pin-cancel">Отмена</button>
+      <button class="btn-neon" style="margin:0;" onclick="verifyPin()" id="ui-pin-ok">Войти</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PROMO CODE -->
+<div id="mod-promo" class="modal-bg">
+  <div class="modal-card">
+    <h3 style="margin-bottom:8px;" id="ui-mp-t">🎁 Активация промокода Premium</h3>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:12px;" id="ui-mp-d">Введите секретный промокод для бесплатной активации PRO-статуса на 30 дней.</p>
+    <input type="text" class="inp" id="in-promo" placeholder="Новый год" onkeydown="if(event.key==='Enter')applyPromo()">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <button class="btn-glass" onclick="closeMod('mod-promo')" id="ui-mp-cancel">Отмена</button>
+      <button class="btn-gold" onclick="applyPromo()" id="ui-mp-apply">✨ Активировать</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: LEGAL -->
+<div id="mod-legal" class="modal-bg">
+  <div class="modal-card">
+    <h3 id="leg-t" style="margin-bottom:10px;">Документ</h3>
+    <div id="leg-b" style="font-size:13px; color:var(--muted); line-height:1.58; margin-bottom:16px;"></div>
+    <button class="btn-neon" style="margin:0;" onclick="closeMod('mod-legal')" id="ui-leg-close">Понятно и закрыть</button>
+  </div>
+</div>
+
+<script>
+  /* ============================================================
+     TELEGRAM WEBAPP INIT
+  ============================================================ */
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  if (tg) {
+    try {
+      tg.ready();
+      tg.expand();
+      tg.setHeaderColor("#07090e");
+      tg.setBackgroundColor("#07090e");
+    } catch (e) {}
+  }
+
+  function haptic() {
+    try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred("light"); } catch (e) {}
+  }
+
+  document.addEventListener("click", function (e) {
+    const t = e.target.closest("button, .tab-btn, .sw, .bot-item, .av-thumb, .btn-xs, .btn-neon, .btn-gold, .btn-glass, .btn-red");
+    if (t) haptic();
+  });
+
+  /* ============================================================
+     BUILT-IN SVG AVATAR PRESETS (work 100% offline)
+  ============================================================ */
+  const AVATARS = [
+    "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient></defs><rect width="120" height="120" rx="28" fill="url(#g1)"/><path d="M65 20L30 66h28l-5 34 37-46H62l3-34z" fill="#fff"/></svg>`),
+    "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs><rect width="120" height="120" rx="28" fill="url(#g2)"/><circle cx="60" cy="52" r="22" fill="#fff" opacity="0.95"/><path d="M30 98c4-18 16-26 30-26s26 8 30 26" fill="#fff" opacity="0.9"/></svg>`),
+    "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><rect width="120" height="120" rx="28" fill="url(#g3)"/><path d="M60 22l30 14v24c0 20-13 36-30 42-17-6-30-22-30-42V36l30-14z" fill="#fff"/><path d="M48 60l9 9 17-18" stroke="#059669" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`),
+    "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d97706"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><rect width="120" height="120" rx="28" fill="url(#g4)"/><polygon points="60,22 71,45 96,48 78,66 82,91 60,79 38,91 42,66 24,48 49,45" fill="#fff"/></svg>`),
+    "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient></defs><rect width="120" height="120" rx="28" fill="url(#g5)"/><rect x="28" y="34" width="64" height="52" rx="14" fill="#fff"/><circle cx="46" cy="60" r="7" fill="#0ea5e9"/><circle cx="74" cy="60" r="7" fill="#0ea5e9"/></svg>`)
+  ];
+  document.getElementById("studio-logo-img").src = AVATARS[0];
+
+  /* ============================================================
+     STORAGE & I18N
+  ============================================================ */
+  const STORE_KEY = "botcraft_os_v5";
+
+  const I18N = {
+    ru: {
+      sub: "Умная студия Telegram-ботов",
+      live: "Live Telegram API Sync",
+      sbots: "Ботов", susers: "Аудитория", sver: "Verified 🛡",
+      promoBtn: "Промокод", refreshBtn: "Обновить API",
+      addbtn: "Создать или привязать бота",
+      search: "Поиск по имени или @username...",
+      your: "Ваши проекты",
+      empty: "Список пуст. Нажмите кнопку выше, чтобы создать бота!",
+      terms: "Пользовательское соглашение", priv: "Политика конфиденциальности", rules: "Правила использования платформы",
+      back: "Назад",
+      tgen: "⚙️ Студия", tpriv: "🛡 Доступ", tsec: "🔑 Токен и PIN",
+      lmode: "Специализация бота:",
+      lwelc: "Приветственное сообщение (/start):",
+      lphoto: "Аватарка бота (пресеты или свой URL):",
+      btnUrl: "🔗 Свой URL фото",
+      modes: {
+        anon: "🎭 Анонимные сообщения",
+        suggest: "📢 Предложка для канала",
+        support: "🎧 Служба поддержки (Тикеты)",
+        card: "💼 Визитка и приём заявок",
+        lead: "🎁 Автовыдача за подписку",
+        games: "🎲 Мини-игры и рандомайзер"
+      },
+      aiT: "🤖 ИИ-Автоответчик на вопросы (PRO)", aiD: "Нейросеть отвечает клиентам на типовые вопросы",
+      asT: "🛡 Умный Антиспам и фильтр ссылок", asD: "Автоматическая блокировка флуда и спамеров",
+      adT: "🚫 Отключить рекламу конструктора (PRO)", adD: "Убирает нижнюю ссылку платформы из сообщений",
+      adcTitle: "📢 Конструктор рекламной карточки канала (PRO)",
+      adcLT: "Заголовок / название канала:", adcLD: "Текст карточки:", adcLL: "Ссылка на канал:", adcLI: "URL картинки-превью (необязательно):",
+      adcPrev: "Предпросмотр в Telegram", adcBtn: "Перейти на канал",
+      pPub: "🌍 Публичный бот / Частный (только по ссылке)", pPubD: "Выключите, чтобы скрыть бота из общего поиска",
+      pGrp: "👥 Разрешить группы и каналы (Allow Groups)", pGrpD: "Позволяет добавлять бота в групповые чаты",
+      pPrv: "🕵️ Режим конфиденциальности (Group Privacy)", pPrvD: "Бот читает в группах только команды через / и ответы",
+      pInl: "⚡️ Inline-режим (@username в любом чате)", pInlD: "Быстрый вызов функций бота в чужих переписках",
+      pGeo: "🔒 Защита контента от пересылки (PRO)", pGeoD: "Запрещает пересылку и сохранение сообщений бота",
+      vTokD: "Секретный ключ авторизации вашего бота", vPinT: "🔐 PIN-пароль доступа", vPinD: "Защита от постороннего входа в настройки",
+      show: "👁 Показать", hide: "🙈 Скрыть", copy: "📋 Копировать", edit: "✏️ Изменить",
+      sync: "Применить и отправить в чат бота", del: "Удалить бота",
+      premActiveTitle: "⭐️ Premium-статус АКТИВЕН (30 дней)",
+      premActiveSub: "Все PRO-функции открыты, конструктор рекламы доступен",
+      premFreeTitle: "⭐️ Подключите BotCraft Premium",
+      premFreeSub: "Отключение рекламы, ИИ-ответы и своя карточка канала",
+      btnBuyPrem: "Купить за 100 Stars", btnPromo: "Ввести промокод",
+      maT: "⚡ Создать или привязать бота", maLN: "Название бота:", maLU: "Юзернейм (с префиксом crafttg для авто-верификации 🛡):",
+      maLT: "API Токен из @BotFather (необязательно):", maLP: "PIN-код доступа (оставьте пустым для отключения):", cancel: "Отмена", save: "Создать",
+      mpT: "🎁 Активация промокода Premium", mpD: "Введите секретный промокод, чтобы активировать PRO-статус на 30 дней.", mpApply: "✨ Активировать",
+      pinT: "🔐 Введите PIN-код", pinD: "Для доступа к настройкам бота требуется PIN-код.", pinOk: "Войти",
+      legClose: "Понятно и закрыть",
+      termsT: "📜 Пользовательское соглашение",
+      termsB: "1. Платформа BotCraft OS (@CraftTGrus_bot) предоставляет инструменты создания и настройки Telegram-ботов.<br><br>2. Владелец бота несёт полную ответственность за соблюдение правил Telegram и законодательства.<br><br>3. Подписка Premium активируется на 30 дней и открывает все PRO-инструменты: ИИ-ответчик, отключение рекламы, конструктор карточки канала, защиту контента.<br><br>4. Платформа оставляет за собой право блокировать аккаунты за нарушение правил без предупреждения.<br><br>5. Начиная использовать BotCraft OS, вы соглашаетесь с данными условиями.",
+      privT: "🔒 Политика конфиденциальности",
+      privB: "1. Все API-токены, PIN-коды и настройки ботов сохраняются исключительно локально на вашем устройстве (localStorage) и не передаются третьим лицам.<br><br>2. При нажатии кнопки «Применить» данные передаются напрямую вашему основному боту @CraftTGrus_bot через защищённое соединение Telegram.<br><br>3. Мы не собираем, не храним и не обрабатываем ваши персональные данные на своих серверах.<br><br>4. API-токены используются только для проверки реального статуса бота через официальный Telegram Bot API (getMe).<br><br>5. Вы можете в любой момент удалить все сохранённые данные, нажав кнопку «Удалить бота» или очистив данные Mini App в настройках Telegram.<br><br>6. При передаче данных через Telegram.WebApp.sendData используется шифрованное соединение Telegram, данные не покидают инфраструктуру Telegram и вашего устройства.",
+      rulesT: "⚖️ Правила использования платформы",
+      rulesB: "Запрещено использовать BotCraft OS и созданные на её основе боты для:<br><br>• Спама, массовых рассылок без согласия пользователей<br><br>• Фишинга, сбора персональных данных и мошенничества<br><br>• Распространения запрещённого контента (наркотики, оружие, порнография, экстремизм)<br><br>• Атак, взлома и автоматизированного злоупотребления API Telegram<br><br>• Обхода правил Telegram и создания вредоносных ботов<br><br>Нарушители блокируются навсегда без права восстановления. Платформа оставляет за собой право удалять любые боты по требованию правоохранительных органов или администрации Telegram."
+    },
+    en: {
+      sub: "Smart Telegram Bot Studio",
+      live: "Live Telegram API Sync",
+      sbots: "Bots", susers: "Audience", sver: "Verified 🛡",
+      promoBtn: "Promo Code", refreshBtn: "Refresh API",
+      addbtn: "Create or Connect a Bot",
+      search: "Search by name or @username...",
+      your: "Your Projects",
+      empty: "List is empty. Tap the button above to create a bot!",
+      terms: "Terms of Service", priv: "Privacy Policy", rules: "Platform Rules",
+      back: "Back",
+      tgen: "⚙️ Studio", tpriv: "🛡 Access", tsec: "🔑 Token & PIN",
+      lmode: "Bot Specialization:",
+      lwelc: "Welcome Message (/start):",
+      lphoto: "Bot Avatar (built-in presets or custom URL):",
+      btnUrl: "🔗 Custom Image URL",
+      modes: {
+        anon: "🎭 Anonymous Messages",
+        suggest: "📢 Channel Suggestions",
+        support: "🎧 Support Desk (Tickets)",
+        card: "💼 Business Card & Leads",
+        lead: "🎁 Auto-Reward for Sub",
+        games: "🎲 Mini-Games & Randomizer"
+      },
+      aiT: "🤖 AI Auto-Responder (PRO)", aiD: "AI answers common user questions automatically",
+      asT: "🛡 Smart Anti-Spam & Link Filter", asD: "Automatic flood and spammer protection",
+      adT: "🚫 Disable Builder Ads (PRO)", adD: "Removes platform branding link from messages",
+      adcTitle: "📢 Channel Promo Card Builder (PRO)",
+      adcLT: "Title / Channel Name:", adcLD: "Card Text:", adcLL: "Channel URL:", adcLI: "Preview Image URL (optional):",
+      adcPrev: "Live Telegram Preview", adcBtn: "Open Channel",
+      pPub: "🌍 Public Bot / Private (link only)", pPubD: "Turn off to hide bot from global search",
+      pGrp: "👥 Allow Groups & Channels", pGrpD: "Allows adding the bot to group chats",
+      pPrv: "🕵️ Group Privacy Mode", pPrvD: "Bot only reads slash commands and replies in groups",
+      pInl: "⚡️ Inline Mode (@username anywhere)", pInlD: "Quickly call bot features inside any chat",
+      pGeo: "🔒 Protect Content from Forwarding (PRO)", pGeoD: "Prevents forwarding and saving bot messages",
+      vTokD: "Secret authorization key for your bot", vPinT: "🔐 Access PIN Code", vPinD: "Protects settings from unauthorized access",
+      show: "👁 Show", hide: "🙈 Hide", copy: "📋 Copy", edit: "✏️ Edit",
+      sync: "Apply & Send to Bot Chat", del: "Delete Bot",
+      premActiveTitle: "⭐️ Premium Status ACTIVE (30 days)",
+      premActiveSub: "All PRO features unlocked, promo card builder enabled",
+      premFreeTitle: "⭐️ Upgrade to BotCraft Premium",
+      premFreeSub: "Remove ads, AI replies & custom channel promo card",
+      btnBuyPrem: "Buy for 100 Stars", btnPromo: "Enter Promo Code",
+      maT: "⚡ Create or Connect a Bot", maLN: "Bot Name:", maLU: "Username (use 'crafttg' prefix for auto-verification 🛡):",
+      maLT: "API Token from @BotFather (optional):", maLP: "Access PIN Code (leave empty to disable):", cancel: "Cancel", save: "Create",
+      mpT: "🎁 Redeem Premium Promo Code", mpD: "Enter a secret promo code to activate PRO status for 30 days.", mpApply: "✨ Redeem",
+      pinT: "🔐 Enter PIN Code", pinD: "A PIN code is required to access bot settings.", pinOk: "Sign In",
+      legClose: "Got it & Close",
+      termsT: "📜 Terms of Service",
+      termsB: "1. BotCraft OS (@CraftTGrus_bot) provides tools to create and manage Telegram bots.<br><br>2. Bot owners are fully responsible for complying with Telegram rules and applicable laws.<br><br>3. Premium activates for 30 days and unlocks all PRO tools: AI responder, ad removal, promo card builder, content protection.<br><br>4. The platform reserves the right to suspend accounts for rule violations without warning.<br><br>5. By using BotCraft OS, you agree to these terms.",
+      privT: "🔒 Privacy Policy",
+      privB: "1. All API tokens, PIN codes, and bot settings are stored exclusively locally on your device (localStorage) and are never shared with third parties.<br><br>2. When you tap 'Apply', data is sent directly to your main bot @CraftTGrus_bot via the secure Telegram connection.<br><br>3. We do not collect, store, or process your personal data on our servers.<br><br>4. API tokens are used only to verify real bot status via the official Telegram Bot API (getMe).<br><br>5. You can delete all stored data at any time by tapping 'Delete Bot' or clearing Mini App data in Telegram settings.<br><br>6. Data transmission via Telegram.WebApp.sendData uses encrypted Telegram connections — data never leaves Telegram infrastructure and your device.",
+      rulesT: "⚖️ Platform Rules",
+      rulesB: "Using BotCraft OS and bots built on it is strictly prohibited for:<br><br>• Spam, mass mailings without user consent<br><br>• Phishing, personal data collection, and fraud<br><br>• Distribution of prohibited content (drugs, weapons, pornography, extremism)<br><br>• Attacks, hacking, and automated abuse of the Telegram API<br><br>• Circumventing Telegram rules and creating malicious bots<br><br>Violators are permanently banned without the right to appeal. The platform reserves the right to remove any bots upon request of law enforcement or Telegram administration."
+    }
+  };
+
+  /* ============================================================
+     STATE
+  ============================================================ */
+  let db = loadData();
+  let curId = null;
+  let pendingBotId = null;
+  let activePromoBotId = null;
+  let visTok = false;
+  let visPin = false;
+  let refreshing = false;
+
+    function loadData() {
+    let saved = { lang: "ru", bots: [] };
+    try {
+      const r = localStorage.getItem(STORE_KEY);
+      if (r) {
+        const parsed = JSON.parse(r);
+        if (parsed && Array.isArray(parsed.bots)) saved = parsed;
+      }
+    } catch (e) {}
+
+    // Удаляем старую демо-карточку, если она осталась в кэше браузера
+    saved.bots = (saved.bots || []).filter(b => b.id !== "bc_771");
+
+    // Считываем персональный список реальных ботов пользователя из ссылки ?sync=
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const syncRaw = params.get("sync");
+      if (syncRaw) {
+        let b64 = syncRaw.replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const decoded = JSON.parse(new TextDecoder("utf-8").decode(bytes));
+        if (decoded && Array.isArray(decoded.bots)) {
+          saved.bots = decoded.bots.map((sb, idx) => {
+            const old = saved.bots.find(x => x.username === sb.username) || {};
+            return {
+              ...old,
+              ...sb,
+              avatarIdx: old.avatarIdx !== undefined ? old.avatarIdx : (idx % 5),
+              customPhoto: old.customPhoto || "",
+              aiHelper: old.aiHelper || false,
+              adCard: {
+                enabled: sb.customAd?.enabled || false,
+                title: sb.customAd?.title || "",
+                text: sb.customAd?.text || "",
+                link: sb.customAd?.url || "",
+                image: old.adCard?.image || ""
+              }
+            };
+          });
+          localStorage.setItem(STORE_KEY, JSON.stringify(saved));
+        }
+      }
+    } catch (e) {}
+
+    return saved;
+  }
+
+
+  function saveData() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) {}
+  }
+
+  /* ============================================================
+     TOAST
+  ============================================================ */
+  function toast(m) {
+    const t = document.getElementById("toast");
+    t.innerText = m;
+    t.style.display = "block";
+    clearTimeout(window._tt);
+    window._tt = setTimeout(() => { t.style.display = "none"; }, 2600);
+  }
+
+  /* ============================================================
+     LANGUAGE
+  ============================================================ */
+  function toggleLang() {
+    db.lang = db.lang === "ru" ? "en" : "ru";
+    saveData();
+    applyLang();
+    renderList();
+    if (curId) openBot(curId);
+  }
+
+  function applyLang() {
+    const L = I18N[db.lang];
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+
+    set("ui-lang", db.lang.toUpperCase());
+    set("ui-sub", L.sub);
+    set("ui-live", L.live);
+    set("ui-sbots", L.sbots);
+    set("ui-susers", L.susers);
+    set("ui-sver", L.sver);
+    set("ui-promo-btn", L.promoBtn);
+    set("ui-refresh-btn", L.refreshBtn);
+    set("ui-addbtn", L.addbtn);
+    document.getElementById("q-search").placeholder = L.search;
+    set("ui-your", L.your);
+    set("l-terms", L.terms);
+    set("l-priv", L.priv);
+    set("l-rules", L.rules);
+    set("ui-back", L.back);
+    set("tb-gen", L.tgen);
+    set("tb-priv", L.tpriv);
+    set("tb-sec", L.tsec);
+    set("ui-lmode", L.lmode);
+    set("ui-lwelc", L.lwelc);
+    set("ui-lphoto", L.lphoto);
+    set("ui-btn-url", L.btnUrl);
+
+    const sel = document.getElementById("ws-mode");
+    const prevVal = sel.value;
+    sel.innerHTML = Object.entries(L.modes).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+    if (prevVal) sel.value = prevVal;
+
+    set("ui-ai-t", L.aiT); set("ui-ai-d", L.aiD);
+    set("ui-as-t", L.asT); set("ui-as-d", L.asD);
+    set("ui-ad-t", L.adT); set("ui-ad-d", L.adD);
+
+    set("ui-adc-title", L.adcTitle);
+    set("ui-adc-lt", L.adcLT);
+    set("ui-adc-ld", L.adcLD);
+    set("ui-adc-ll", L.adcLL);
+    set("ui-adc-li", L.adcLI);
+    set("ui-adc-prev", L.adcPrev);
+    set("prev-ad-btn", L.adcBtn);
+
+    set("ui-p-pub", L.pPub); set("ui-p-pubd", L.pPubD);
+    set("ui-p-grp", L.pGrp); set("ui-p-grpd", L.pGrpD);
+    set("ui-p-prv", L.pPrv); set("ui-p-prvd", L.pPrvD);
+    set("ui-p-inl", L.pInl); set("ui-p-inld", L.pInlD);
+    set("ui-p-geo", L.pGeo); set("ui-p-geod", L.pGeoD);
+
+    set("ui-v-tokd", L.vTokD);
+    set("ui-v-pint", L.vPinT);
+    set("ui-v-pind", L.vPinD);
+    set("ui-ctok", L.copy); set("ui-etok", L.edit);
+    set("ui-cpin", L.copy); set("ui-epin", L.edit);
+
+    set("ui-sync", L.sync);
+    set("ui-del", L.del);
+
+    set("ui-ma-t", L.maT);
+    set("ui-ma-ln", L.maLN);
+    set("ui-ma-lu", L.maLU);
+    set("ui-ma-lt", L.maLT);
+    set("ui-ma-lp", L.maLP);
+    set("ui-ma-cancel", L.cancel);
+    set("ui-ma-save", L.save);
+
+    set("ui-mp-t", L.mpT);
+    set("ui-mp-d", L.mpD);
+    set("ui-mp-cancel", L.cancel);
+    set("ui-mp-apply", L.mpApply);
+
+    set("ui-pin-t", L.pinT);
+    set("ui-pin-d", L.pinD);
+    set("ui-pin-cancel", L.cancel);
+    set("ui-pin-ok", L.pinOk);
+
+    set("ui-leg-close", L.legClose);
+
+    const btok = document.getElementById("ui-btok");
+    if (btok) btok.innerText = visTok ? L.hide : L.show;
+    const bpin = document.getElementById("ui-bpin");
+    if (bpin) bpin.innerText = visPin ? L.hide : L.show;
+  }
+
+  /* ============================================================
+     HELPERS
+  ============================================================ */
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function getBotPhoto(b) {
+    if (b.customPhoto && /^https?:\/\//i.test(b.customPhoto)) return b.customPhoto;
+    return AVATARS[(b.avatarIdx || 0) % AVATARS.length];
+  }
+
+  function mask(s) {
+    if (!s) return db.lang === "ru" ? "Не задан" : "Not set";
+    if (s.length < 12) return "••••••••";
+    return s.slice(0, 8) + "••••••••••••" + s.slice(-5);
+  }
+
+  /* ============================================================
+     RENDER: PREMIUM BANNERS
+  ============================================================ */
+  function renderPremBanners(b) {
+    const L = I18N[db.lang];
+    const html = b.premium
+      ? `<div class="prem-strip" style="border-color:rgba(16,185,129,0.45); background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(14,165,233,0.14));">
+           <div class="prem-strip-info">
+             <h4 style="color:#6ee7b7;">${L.premActiveTitle}</h4>
+             <p>${L.premActiveSub}</p>
+           </div>
+           <div class="prem-strip-btns">
+             <button class="btn-promo-mini" onclick="openPromoModal()">${L.btnPromo}</button>
+           </div>
+         </div>`
+      : `<div class="prem-strip">
+           <div class="prem-strip-info">
+             <h4>${L.premFreeTitle}</h4>
+             <p>${L.premFreeSub}</p>
+           </div>
+           <div class="prem-strip-btns">
+             <button class="btn-prem-mini" onclick="buyPremStars()">${L.btnBuyPrem}</button>
+             <button class="btn-promo-mini" onclick="openPromoModal()">${L.btnPromo}</button>
+           </div>
+         </div>`;
+    document.getElementById("prem-banner-gen").innerHTML = html;
+    document.getElementById("prem-banner-priv").innerHTML = html;
+    document.getElementById("prem-banner-sec").innerHTML = html;
+  }
+
+  /* ============================================================
+     RENDER: BOT LIST
+  ============================================================ */
+  function renderList() {
+    const L = I18N[db.lang];
+    const q = (document.getElementById("q-search").value || "").toLowerCase();
+    const list = db.bots.filter(b =>
+      (b.name || "").toLowerCase().includes(q) ||
+      (b.username || "").toLowerCase().includes(q)
+    );
+
+    document.getElementById("st-bots").innerText = db.bots.length;
+    document.getElementById("st-users").innerText = db.bots.reduce((s, b) => s + (b.usersCount || 0), 0);
+    document.getElementById("st-ver").innerText = db.bots.filter(
+      b => b.verified || (b.username || "").toLowerCase().includes("crafttg")
+    ).length;
+    document.getElementById("cnt-bots").innerText = list.length;
+
+    const wrap = document.getElementById("bots-list");
+    if (!list.length) {
+      wrap.innerHTML = `<div class="glass" style="text-align:center; color:var(--muted); font-size:13px;">${L.empty}</div>`;
+      return;
+    }
+
+    wrap.innerHTML = list.map(b => {
+      const isVer = b.verified || (b.username || "").toLowerCase().includes("crafttg");
+      const onlineBadge = b.token
+        ? (b.online
+            ? `<span class="bdg bdg-on">🟢 Online</span>`
+            : `<span class="bdg bdg-off">🔴 Offline</span>`)
+        : "";
+      return `
+        <div class="glass bot-item" onclick="requestOpenBot('${b.id}')">
+          <div class="bot-left">
+            <img class="bot-photo" src="${getBotPhoto(b)}" onerror="this.src='${AVATARS[0]}'" alt="bot">
+            <div class="bot-meta">
+              <h3>${esc(b.name)}</h3>
+              <p>@${esc(b.username)} • ${b.isPublic ? "🌍 Public" : "🔒 Private"}</p>
+              <div class="badges">
+                ${isVer ? `<span class="bdg bdg-ver">🛡 Verified</span>` : ""}
+                ${b.premium ? `<span class="bdg bdg-pro">⭐️ PRO</span>` : ""}
+                ${onlineBadge}
+                <span class="bdg bdg-mod">${L.modes[b.mode] || "🤖 Bot"}</span>
+              </div>
+            </div>
+          </div>
+          <span style="color:var(--muted); font-size:20px;">›</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  /* ============================================================
+     REAL TELEGRAM API SYNC (getMe)
+  ============================================================ */
+  async function refreshApi(silent = false) {
+    if (refreshing) return;
+    refreshing = true;
+    const btn = document.getElementById("btn-refresh");
+    if (btn) btn.disabled = true;
+
+    if (!silent) toast(db.lang === "ru" ? "🔄 Проверка токенов через Telegram API..." : "🔄 Checking tokens via Telegram API...");
+
+    let valid = 0, total = 0;
+    for (const b of db.bots) {
+      if (!b.token || b.token.indexOf(":") < 0) {
+        b.online = false;
+        continue;
+      }
+      total++;
+      try {
+        const ctrl = new AbortController();
+        const to = setTimeout(() => ctrl.abort(), 6500);
+        const res = await fetch(`https://api.telegram.org/bot${b.token}/getMe`, { signal: ctrl.signal });
+        clearTimeout(to);
+        const data = await res.json();
+        if (data && data.ok && data.result) {
+          b.online = true;
+          if (data.result.username) b.username = data.result.username;
+          if (data.result.first_name) b.name = data.result.first_name;
+          valid++;
+        } else {
+          b.online = false;
+        }
+      } catch (e) {
+        b.online = false;
+      }
+    }
+
+    saveData();
+    renderList();
+    if (curId) openBot(curId);
+    refreshing = false;
+    if (btn) btn.disabled = false;
+
+    if (!silent) {
+      toast(db.lang === "ru"
+        ? `✅ Онлайн: ${valid}/${total} токен(ов)`
+        : `✅ Online: ${valid}/${total} token(s)`);
+    }
+  }
+
+  /* ============================================================
+     BOT AVATAR PRESETS
+  ============================================================ */
+  function renderAvatarPresets(b) {
+    const wrap = document.getElementById("av-presets");
+    wrap.innerHTML = AVATARS.map((src, i) => `
+      <img src="${src}" class="av-thumb ${(!b.customPhoto && (b.avatarIdx || 0) === i) ? 'sel-av' : ''}" onclick="selectAvatarPreset(${i})" alt="preset">
+    `).join("");
+  }
+
+  function selectAvatarPreset(idx) {
+    const b = db.bots.find(x => x.id === curId);
+    if (!b) return;
+    b.customPhoto = "";
+    b.avatarIdx = idx;
+    saveData();
+    openBot(curId);
+    toast(db.lang === "ru" ? "🖼 Аватар обновлён" : "🖼 Avatar updated");
+  }
+
+  function setCustomPhotoUrl() {
+    const b = db.bots.find(x => x.id === curId);
+    if (!b) return;
+    const msg = db.lang === "ru" ? "Вставьте прямую ссылку (https://...) на картинку:" : "Paste direct image URL (https://...):";
+    const u = prompt(msg, b.customPhoto || "");
+    if (u === null) return;
+    const val = u.trim();
+    if (!val) {
+      b.customPhoto = "";
+      saveData();
+      openBot(curId);
+      toast(db.lang === "ru" ? "🖼 Сброшено на пресет" : "🖼 Reset to preset");
+      return;
+    }
+    if (/^https?:\/\//i.test(val)) {
+      b.customPhoto = val;
+      saveData();
+      openBot(curId);
+      toast(db.lang === "ru" ? "🖼 Фото привязано" : "🖼 Image linked");
+    } else {
+      toast(db.lang === "ru" ? "⚠️ Некорректный URL" : "⚠️ Invalid URL");
+    }
+  }
+
+  /* ============================================================
+     OPEN BOT (with PIN check)
+  ============================================================ */
+  function requestOpenBot(id) {
+    const b = db.bots.find(x => x.id === id);
+    if (!b) return;
+    if (b.password && b.password.length > 0) {
+      pendingBotId = id;
+      document.getElementById("in-pin-check").value = "";
+      document.getElementById("mod-pin").classList.add("open");
+      setTimeout(() => { try { document.getElementById("in-pin-check").focus(); } catch (e) {} }, 250);
+    } else {
+      openBot(id);
+    }
+  }
+
+  function verifyPin() {
+    const b = db.bots.find(x => x.id === pendingBotId);
+    if (!b) { closeMod("mod-pin"); return; }
+    const v = document.getElementById("in-pin-check").value.trim();
+    if (v === b.password) {
+      closeMod("mod-pin");
+      const id = pendingBotId;
+      pendingBotId = null;
+      openBot(id);
+      toast(db.lang === "ru" ? "🔓 Доступ разрешён" : "🔓 Access granted");
+    } else {
+      toast(db.lang === "ru" ? "❌ Неверный PIN-код" : "❌ Wrong PIN");
+      document.getElementById("in-pin-check").value = "";
+      haptic();
+    }
+  }
+
+  /* ============================================================
+     OPEN BOT WORKSPACE
+  ============================================================ */
+  function openBot(id) {
+    const b = db.bots.find(x => x.id === id);
+    if (!b) return;
+    if (!b.customAd) b.customAd = { enabled: false, title: "", text: "", url: "", image: "" };
+
+    curId = id;
+    visTok = false;
+    visPin = false;
+    const L = I18N[db.lang];
+
+    document.getElementById("ws-id").innerText = "ID: " + b.id;
+    const imgEl = document.getElementById("ws-photo");
+    imgEl.src = getBotPhoto(b);
+    imgEl.onerror = () => { imgEl.src = AVATARS[0]; };
+
+    document.getElementById("ws-name").innerText = b.name;
+    document.getElementById("ws-un").innerText = "@" + b.username;
+
+    const isVer = b.verified || (b.username || "").toLowerCase().includes("crafttg");
+    const onlineBadge = b.token
+      ? (b.online
+          ? `<span class="bdg bdg-on">🟢 Online</span>`
+          : `<span class="bdg bdg-off">🔴 Offline</span>`)
+      : "";
+    document.getElementById("ws-badges").innerHTML = `
+      ${isVer ? `<span class="bdg bdg-ver">🛡 CraftTG Verified</span>` : ""}
+      ${b.premium ? `<span class="bdg bdg-pro">⭐️ Premium Active</span>` : ""}
+      ${onlineBadge}
+      <span class="bdg bdg-mod">${b.isPublic ? "🌍 Public" : "🔒 Private"}</span>
+    `;
+
+    renderPremBanners(b);
+    renderAvatarPresets(b);
+
+    document.getElementById("ws-mode").value = b.mode || "anon";
+    document.getElementById("ws-welc").value = b.welcome || "";
+    document.getElementById("ws-ai").checked = !!b.aiHelper;
+    document.getElementById("ws-antispam").checked = !!b.antiSpam;
+    document.getElementById("ws-hideads").checked = !!b.hideAds;
+    document.getElementById("ws-public").checked = !!b.isPublic;
+    document.getElementById("ws-groups").checked = !!b.allowGroups;
+    document.getElementById("ws-privacy").checked = !!b.groupPrivacy;
+    document.getElementById("ws-inline").checked = !!b.inlineMode;
+    document.getElementById("ws-protect").checked = !!b.protectContent;
+
+    // Custom ad card constructor
+    const ca = b.customAd;
+    document.getElementById("ws-ad-enabled").checked = !!ca.enabled;
+    document.getElementById("ad-title").value = ca.title || "";
+    document.getElementById("ad-text").value = ca.text || "";
+    document.getElementById("ad-url").value = ca.url || "";
+    document.getElementById("ad-image").value = ca.image || "";
+    document.getElementById("ad-fields-wrap").classList.toggle("ad-lock", !b.premium);
+    updateAdPreview(ca);
+
+    document.getElementById("ws-tok").innerText = mask(b.token);
+    document.getElementById("ui-btok").innerText = L.show;
+    document.getElementById("ws-pin").innerText = b.password ? "••••••" : (db.lang === "ru" ? "Не задан" : "Not set");
+    document.getElementById("ui-bpin").innerText = L.show;
+
+    document.getElementById("view-home").classList.remove("active");
+    document.getElementById("view-bot").classList.add("active");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  /* ============================================================
+     AD CARD CONSTRUCTOR
+  ============================================================ */
+  function updateAdPreview(ad) {
+    const L = I18N[db.lang];
+    document.getElementById("prev-ad-title").innerText = ad.title || (db.lang === "ru" ? "Заголовок канала" : "Channel Title");
+    document.getElementById("prev-ad-text").innerText = ad.text || (db.lang === "ru" ? "Текст рекламной карточки..." : "Promo card description...");
+    const btn = document.getElementById("prev-ad-btn");
+    btn.innerText = L.adcBtn;
+    btn.href = ad.url && /^https?:\/\//i.test(ad.url) ? ad.url : "#";
+
+    const img = document.getElementById("prev-ad-img");
+    if (ad.image && /^https?:\/\//i.test(ad.image)) {
+      img.src = ad.image;
+      img.style.display = "block";
+      img.onerror = () => { img.style.display = "none"; };
+    } else {
+      img.style.display = "none";
+    }
+  }
+
+  function liveUpdateAd(field, val) {
+    const b = db.bots.find(x => x.id === curId);
+    if (!b) return;
+    if (!b.customAd) b.customAd = {};
+    b.customAd[field] = val;
+    saveData();
+    updateAdPreview(b.customAd);
+  }
+
+  function setAdField(field, val, requiresPrem) {
+    const b = db.bots.find(x => x.id === curId);
+    if (!b) return;
+    if (requiresPrem && val && !b.premium) {
+      toast(db.lang === "ru" ? "⭐️ Доступно с подпиской Premium!" : "⭐️ Requires Premium subscription!");
+      openBot(curId);
+      return;
+    }
+    if (!b.customAd) b.customAd = {};
+    b.customAd[field] = val;
+    saveData();
+    toast(db.lang === "ru" ? "✅ Сохранено" : "✅ Saved");
+  }
+
+  /* ============================================================
+     NAVIGATION
+  ============================================================ */
+  function goHome() {
+    curId = null;
+    document.getElementById("view-bot").classList.remove("active");
+    document.getElementById("view-home").classList.add("active");
+    renderList();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function openTab(t) {
+    ["gen", "priv", "sec"].forEach(k => {
+      document.getElementById("tb-" + k).classList.toggle("active", k === t);
+      document.getElementById("pane-" + k).classList.toggle("active", k === t);
+    });
+  }
+
+  /* ============================================================
+     SETTERS
+  ============================================================ */
+  function setFlag(key, val, requiresPrem = false) {
+    const b = db.bots.find(x => x.id === curId);
+    if (!b) return;
+    if (requiresPrem && val && !b.premium) {
+      toast(db.lang === "ru" ? "⭐️ Эта функция доступна с подпиской Premium!" : "⭐️ This feature requires Premium!");
+      openBot(curId);
+      return;
+    }
+    b[key] = val;
+    saveData();
+    openBot(curId);
+    toast(db.lang === "ru" ? "✅ Сохранено" : "✅ Saved");
+  }
+
+  function setField(key, val) {
+    const b = db.bots.find(x => x.id === curId);
+    if (!b) return;
+    b[key] = val;
+    saveData();
+    toast(db.lang === "ru" ? "✅ Сохранено" : "✅ Saved");
+  }
+
+  /* ============================================================
+     TOKEN & PIN ACTIONS
+  ============================================================ */
+  function togTok() {
+    const b = db.bots.find(x => x.id === curId);
+    if (!b) return;
+    visTok = !visTok;
+    document.getElementById("ws-tok").innerText = visTok
+      ? (b.token || (db.lang === "ru" ? "Не задан" : "Not set"))
+      : mask(b.token);
+    document.getElementById("ui-btok").innerText = visTok ? I18N[db.lang].hide : I18N[db.lang].show;
+  }
+
+  function togPin() {
+    const b = db.bots.find(x => x.id === curId);
+    if (!b) return;
+    visPin = !visPin;
+    document.getElementById("ws-pin").innerText = visPin
+      ? (b.password || (db.lang === "ru" ? "Не задан" : "Not set"))
+      : (b.password ? "••••••" : (db.lang === "ru" ? "Не задан" : "Not set"));
+    document.getElementById("ui-bpin").innerText = visPin ? I18N[db.lang].hide : I18N[db.lang].show;
+  }
+
+  function copyVal(f) {
+    const b = db.bots.find(x => x.id === curId);
+    if (!b) return;
+    if (!b[f]) {
+      toast(db.lang === "ru" ? "⚠️ Поле пустое" : "⚠️ Field is empty");
+      return;
+    }
+    try { navigator.clipboard.writeText(b[f]); } catch (e) {}
+    toast(db.lang === "ru" ? "✅ Скопировано!" : "✅ Copied!");
+  }
+
+  async function editVal(f) {
+    const b = db.bots.find(x => x.id === curId);
+    if (!b) return;
+    const msg = f === "token"
+      ? (db.lang === "ru" ? "Новый API токен (от @BotFather):" : "New API Token (from @BotFather):")
+      : (db.lang === "ru" ? "Новый PIN-пароль (оставьте пустым для отключения):" : "New PIN Code (leave empty to disable):");
+    const v = prompt(msg, b[f] || "");
+    if (v === null) return;
+    const val = v.trim();
+
+    if (f === "token") {
+      if (val && val.indexOf(":") < 0) {
+        toast(db.lang === "ru" ? "⚠️ Неверный формат токена" : "⚠️ Invalid token format");
+        return;
+      }
+      if (val) {
+        toast(db.lang === "ru" ? "🔄 Проверка токена..." : "🔄 Verifying token...");
+        try {
+          const ctrl = new AbortController();
+          const to = setTimeout(() => ctrl.abort(), 6500);
+          const res = await fetch(`https://api.telegram.org/bot${val}/getMe`, { signal: ctrl.signal });
+          clearTimeout(to);
+          const data = await res.json();
+          if (data && data.ok && data.result) {
+            b.token = val;
+            if (data.result.username) b.username = data.result.username;
+            if (data.result.first_name) b.name = data.result.first_name;
+            b.online = true;
+            saveData();
+            openBot(curId);
+            toast(db.lang === "ru" ? `✅ Токен валиден: @${b.username}` : `✅ Token valid: @${b.username}`);
+            return;
+          } else {
+            toast(db.lang === "ru" ? "❌ Токен недействителен" : "❌ Invalid token");
+            return;
+          }
+        } catch (e) {
+          toast(db.lang === "ru" ? "❌ Ошибка сети / токен недействителен" : "❌ Network error / invalid token");
+          return;
+        }
+      } else {
+        b.token = "";
+        b.online = false;
+        saveData();
+        openBot(curId);
+        toast(db.lang === "ru" ? "🗑 Токен удалён" : "🗑 Token removed");
+      }
+    } else {
+      b.password = val;
+      saveData();
+      openBot(curId);
+      toast(db.lang === "ru"
+        ? (val ? "✅ PIN обновлён" : "🔓 PIN отключён")
+        : (val ? "✅ PIN updated" : "🔓 PIN disabled"));
+    }
+  }
+
+  /* ============================================================
+     ADD BOT
+  ============================================================ */
+  function openAddModal() {
+    document.getElementById("in-name").value = "";
+    document.getElementById("in-un").value = "";
+    document.getElementById("in-tok").value = "";
+    document.getElementById("in-pin").value = "";
+    document.getElementById("mod-add").classList.add("open");
+  }
+
+  function closeMod(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  function saveNewBot() {
+    const name = document.getElementById("in-name").value.trim() || "BotCraft Project";
+    let un = document.getElementById("in-un").value.trim().replace(/^@/, "");
+    if (!un) un = "crafttg_" + Math.floor(100 + Math.random() * 899) + "_bot";
+    const pin = document.getElementById("in-pin").value.trim();
+    const token = document.getElementById("in-tok").value.trim();
+
+    const newBot = {
+      id: "bc_" + Date.now().toString().slice(-6),
+      name: name,
+      username: un,
+      token: token,
+      password: pin,
+      avatarIdx: Math.floor(Math.random() * AVATARS.length),
+      customPhoto: "",
+      mode: "anon",
+      welcome: db.lang === "ru" ? "👋 Добро пожаловать! Напишите ваше сообщение." : "👋 Welcome! Send your message below.",
+      isPublic: true,
+      allowGroups: true,
+      groupPrivacy: true,
+      inlineMode: false,
+      protectContent: false,
+      antiSpam: true,
+      aiHelper: false,
+      hideAds: false,
+      verified: un.toLowerCase().includes("crafttg"),
+      premium: false,
+      online: false,
+      usersCount: 1,
+      customAd: { enabled: false, title: "", text: "", url: "", image: "" }
+    };
+    db.bots.unshift(newBot);
+    saveData();
+    closeMod("mod-add");
+    renderList();
+    toast(db.lang === "ru"
+      ? (pin ? `✅ Бот добавлен! PIN: ${pin}` : "✅ Бот добавлен!")
+      : (pin ? `✅ Bot added! PIN: ${pin}` : "✅ Bot added!"));
+
+    // Silently verify the token
+    if (token && token.indexOf(":") > 0) {
+      (async () => {
+        try {
+          const res = await fetch(`https://api.telegram.org/bot${token}/getMe`);
+          const data = await res.json();
+          if (data && data.ok && data.result) {
+            newBot.online = true;
+            if (data.result.username) newBot.username = data.result.username;
+            if (data.result.first_name) newBot.name = data.result.first_name;
+            saveData();
+            renderList();
+          }
+        } catch (e) {}
+      })();
+    }
+  }
+
+  /* ============================================================
+     PREMIUM / PROMO
+  ============================================================ */
+  function buyPremStars() {
+    const b = db.bots.find(x => x.id === curId);
+    if (!b) return;
+    const payload = {
+      action: "buy_premium_stars",
+      username: b.username
+    };
+    sendPayload(payload, "buy");
+  }
+
+  function openPromoModal() {
+    if (!curId) return;
+    activePromoBotId = curId;
+    document.getElementById("in-promo").value = "";
+    document.getElementById("mod-promo").classList.add("open");
+  }
+
+  function openPromoModalGlobal() {
+    if (!db.bots.length) {
+      toast(db.lang === "ru" ? "⚠️ Сначала создайте бота" : "⚠️ Create a bot first");
+      return;
+    }
+    activePromoBotId = curId || db.bots[0].id;
+    document.getElementById("in-promo").value = "";
+    document.getElementById("mod-promo").classList.add("open");
+  }
+
+  function applyPromo() {
+    const b = db.bots.find(x => x.id === activePromoBotId);
+    if (!b) { closeMod("mod-promo"); return; }
+    const code = (document.getElementById("in-promo").value || "").trim();
+    if (!code) {
+      toast(db.lang === "ru" ? "⚠️ Введите промокод" : "⚠️ Enter a promo code");
+      return;
+    }
+    const lc = code.toLowerCase();
+
+    if (lc === "новый год" || lc === "new year") {
+      b.premium = true;
+      b.hideAds = true;
+      saveData();
+      closeMod("mod-promo");
+      if (curId === b.id) openBot(curId);
+      renderList();
+      toast(db.lang === "ru" ? "🎉 Промокод активирован! PRO на 30 дней!" : "🎉 Promo activated! PRO for 30 days!");
+      // Sync to server so the bot learns about activation
+      sendSyncForBot(b);
+    } else {
+      const payload = {
+        action: "redeem_promo",
+        code: code,
+        username: b.username
+      };
+      closeMod("mod-promo");
+      sendPayload(payload, "promo");
+    }
+  }
+
+  /* ============================================================
+     SYNC PROTOCOL
+  ============================================================ */
+  function buildSyncPayload(b) {
+    const ca = b.customAd || {};
+    return {
+      action: "sync_bot",
+      bot: {
+        name: b.name || "",
+        username: (b.username || "").replace(/^@/, ""),
+        token: b.token || "",
+        mode: b.mode || "anon",
+        welcome: b.welcome || "",
+        antiSpam: !!b.antiSpam,
+        password: b.password || "",
+        protectContent: !!b.protectContent,
+        isPublic: !!b.isPublic,
+        allowGroups: !!b.allowGroups,
+        groupPrivacy: !!b.groupPrivacy,
+        inlineMode: !!b.inlineMode,
+        premium: !!b.premium,
+        hideAds: !!b.hideAds,
+        customAdEnabled: !!ca.enabled,
+        customAdTitle: ca.title || "",
+        customAdText: ca.text || "",
+        customAdUrl: ca.url || ""
+      }
+    };
+  }
+
+  function sendSyncForBot(b) {
+    const payload = buildSyncPayload(b);
+    return sendPayload(payload, "sync");
+  }
+
+  function syncBot() {
+    const b = db.bots.find(x => x.id === curId);
+    if (!b) return;
+    sendSyncForBot(b);
+  }
+
+  function sendPayload(payload, type) {
+    const str = JSON.stringify(payload);
+    let sent = false;
+
+    // tg.sendData() works reliably only when Mini App opened via reply keyboard button,
+    // which is indicated by presence of query_id in initDataUnsafe.
+    const hasQueryId = tg && tg.initDataUnsafe && tg.initDataUnsafe.query_id;
+
+    if (tg && typeof tg.sendData === "function" && hasQueryId) {
+      try {
+        tg.sendData(str);
+        sent = true;
+      } catch (e) {
+        sent = false;
+      }
+    }
+
+    if (sent) {
+      let msg;
+      if (type === "sync") {
+        msg = db.lang === "ru" ? "🚀 JSON-пакет отправлен в чат бота!" : "🚀 JSON payload sent to bot chat!";
+      } else if (type === "buy") {
+        msg = db.lang === "ru" ? "⭐️ Счёт на 100 Stars отправлен!" : "⭐️ 100 Stars invoice sent!";
+      } else {
+        msg = db.lang === "ru" ? "🎁 Промокод отправлен на проверку!" : "🎁 Promo code sent for validation!";
+      }
+      toast(msg);
+      return true;
+    }
+
+    // Fallback: copy to clipboard and open @CraftTGrus_bot
+    try { navigator.clipboard && navigator.clipboard.writeText(str); } catch (e) {}
+    toast(db.lang === "ru"
+      ? "📋 JSON скопирован. Открываю @CraftTGrus_bot..."
+      : "📋 JSON copied. Opening @CraftTGrus_bot...");
+
+    setTimeout(() => {
+      try {
+        if (tg && typeof tg.openTelegramLink === "function") {
+          tg.openTelegramLink("https://t.me/CraftTGrus_bot");
+        } else {
+          window.open("https://t.me/CraftTGrus_bot", "_blank");
+        }
+      } catch (e) {
+        try { window.open("https://t.me/CraftTGrus_bot", "_blank"); } catch (_) {}
+      }
+    }, 900);
+    return false;
+  }
+
+  /* ============================================================
+     DELETE BOT
+  ============================================================ */
+  function delBot() {
+    const q = db.lang === "ru" ? "Удалить этого бота из списка?" : "Delete this bot from the list?";
+    if (!curId || !confirm(q)) return;
+    db.bots = db.bots.filter(x => x.id !== curId);
+    saveData();
+    goHome();
+    toast(db.lang === "ru" ? "🗑 Удалено" : "🗑 Deleted");
+  }
+
+  /* ============================================================
+     LEGAL
+  ============================================================ */
+  function openLegal(k) {
+    const L = I18N[db.lang];
+    const m = {
+      terms: [L.termsT, L.termsB],
+      privacy: [L.privT, L.privB],
+      rules: [L.rulesT, L.rulesB]
+    };
+    document.getElementById("leg-t").innerText = m[k][0];
+    document.getElementById("leg-b").innerHTML = m[k][1];
+    document.getElementById("mod-legal").classList.add("open");
+  }
+
+  /* ============================================================
+     INIT
+  ============================================================ */
+  applyLang();
+  renderList();
+
+  // Silent background token verification on load
+  setTimeout(() => { refreshApi(true); }, 400);
+</script>
+</body>
+</html>
